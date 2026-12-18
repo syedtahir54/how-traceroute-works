@@ -143,6 +143,54 @@ python3 -m unittest discover tests
   so intermediate hops show as `*`; only the destination is detected.
 - Some routers never reply, so real paths often contain `* * *` hops.
 
+## Results
+
+Running the tool against a destination shows each router on the path, one
+hop per line, with three round-trip times per hop:
+
+```text
+$ sudo python3 traceroute.py example.com
+traceroute to example.com (93.184.215.14), 30 hops max, UDP probes
+ 1  192.168.1.1          1.204 ms    1.102 ms    1.087 ms
+ 2  10.24.0.1            8.431 ms    8.377 ms    8.402 ms
+ 3  *                          *           *           *
+ 4  93.184.215.14       21.930 ms   21.884 ms   21.901 ms
+```
+
+What the result tells you:
+
+- **Hop 1 (192.168.1.1, ~1 ms)** — the home/office router. Fast and local,
+  so the LAN is healthy.
+- **Hop 2 (~8 ms)** — the ISP's first router. The jump from 1 ms to 8 ms is
+  the cost of leaving the local network.
+- **Hop 3 (`* * *`)** — a router that does not answer ICMP. The path still
+  works (hop 4 replies), so this is filtering, not a failure.
+- **Hop 4 (~22 ms)** — the destination itself replied with ICMP Destination
+  Unreachable, so the trace stops. Total path: 4 hops, ~22 ms end to end.
+
+Test result: all **8 unit tests pass** (checksum, ICMP parsing, output
+formatting):
+
+```text
+Ran 8 tests in 0.001s
+OK
+```
+
+## Moral of the project
+
+**Traceroute does not ask routers for the path — it tricks them into
+revealing themselves.** By sending packets that are designed to die one hop
+further each time (TTL = 1, 2, 3, ...), it turns an error message
+(ICMP Time Exceeded) into a map of the network.
+
+The bigger lesson for troubleshooting: *a failure message is also
+information.* In DevOps and technical support, the same thinking applies
+everywhere — read the error, find exactly where things stop, and fix that
+hop instead of guessing. Whether it is a website that will not load, an EC2
+instance you cannot reach, or a deployment that fails halfway, the method is
+the same: trace the path step by step until the replies stop, and the
+problem is right there.
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
