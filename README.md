@@ -22,6 +22,25 @@ sequenceDiagram
 Traceroute answers one question: **which routers does my packet pass through
 on its way to the destination, and how long does each hop take?**
 
+## Repo structure (live)
+
+```text
+how-traceroute-works/
+├── README.md                  diagram • results • moral
+├── traceroute.py              UDP • ICMP • TCP • --json
+├── tests/
+│   └── test_traceroute.py     9 tests, all passing
+├── LICENSE                    MIT
+└── .gitignore
+```
+
+```mermaid
+flowchart TD
+    A[Source: you] --> B[Router 1<br/>TTL=1, ICMP Time Exceeded]
+    B --> C[Router 2<br/>TTL=2, ICMP Time Exceeded]
+    C --> D[Destination<br/>reached, stop]
+```
+
 ## The idea in 30 seconds
 
 Every IP packet carries a **TTL (Time To Live)** value. Each router that
