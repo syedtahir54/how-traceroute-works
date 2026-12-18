@@ -78,6 +78,9 @@ sudo python3 traceroute.py --mode icmp example.com
 # TCP mode (no root needed):
 python3 traceroute.py --mode tcp --port 443 example.com
 
+# JSON output (for scripts and monitoring):
+python3 traceroute.py --mode tcp --port 443 --json example.com
+
 # Options:
 python3 traceroute.py --help
 ```
@@ -168,11 +171,11 @@ What the result tells you:
 - **Hop 4 (~22 ms)** — the destination itself replied with ICMP Destination
   Unreachable, so the trace stops. Total path: 4 hops, ~22 ms end to end.
 
-Test result: all **8 unit tests pass** (checksum, ICMP parsing, output
+Test result: all **9 unit tests pass** (checksum, ICMP parsing, output
 formatting):
 
 ```text
-Ran 8 tests in 0.001s
+Ran 9 tests in 0.001s
 OK
 ```
 

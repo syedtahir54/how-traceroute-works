@@ -61,3 +61,14 @@ class TestHopFormat(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHopDict(unittest.TestCase):
+    def test_to_dict(self):
+        hop = Hop(ttl=2, address="10.0.0.1", rtts_ms=[8.4312, None, 8.4],
+                  reached_destination=False)
+        d = hop.to_dict()
+        self.assertEqual(d["hop"], 2)
+        self.assertEqual(d["address"], "10.0.0.1")
+        self.assertEqual(d["rtts_ms"], [8.431, None, 8.4])
+        self.assertFalse(d["reached_destination"])

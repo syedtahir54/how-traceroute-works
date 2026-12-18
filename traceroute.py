@@ -26,6 +26,7 @@ Receiving ICMP replies needs a raw socket, which usually needs root/admin:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import socket
 import struct
@@ -45,6 +46,14 @@ class Hop:
     address: str | None
     rtts_ms: list[float | None]
     reached_destination: bool = False
+
+    def to_dict(self) -> dict:
+        return {
+            "hop": self.ttl,
+            "address": self.address,
+            "rtts_ms": [round(r, 3) if r is not None else None for r in self.rtts_ms],
+            "reached_destination": self.reached_destination,
+        }
 
     def format(self) -> str:
         times = "  ".join(
@@ -173,9 +182,11 @@ def traceroute(
     timeout: float = 2.0,
     port: int = 33434,
     first_ttl: int = 1,
+    json_output: bool = False,
 ) -> list[Hop]:
     dest_ip = resolve(host)
-    print(f"traceroute to {host} ({dest_ip}), {max_hops} hops max, {mode.upper()} probes")
+    if not json_output:
+        print(f"traceroute to {host} ({dest_ip}), {max_hops} hops max, {mode.upper()} probes")
     hops: list[Hop] = []
     seq = 0
     for ttl in range(first_ttl, max_hops + 1):
@@ -193,9 +204,17 @@ def traceroute(
             reached = reached or done
         hop = Hop(ttl=ttl, address=address, rtts_ms=rtts, reached_destination=reached)
         hops.append(hop)
-        print(hop.format())
+        if not json_output:
+            print(hop.format())
         if reached:
             break
+    if json_output:
+        print(json.dumps({
+            "host": host,
+            "destination_ip": dest_ip,
+            "mode": mode,
+            "hops": [h.to_dict() for h in hops],
+        }, indent=2))
     return hops
 
 
@@ -211,11 +230,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-p", "--port", type=int, default=33434,
                         help="UDP base port (default 33434) or TCP port (try 443)")
     parser.add_argument("-f", "--first-ttl", type=int, default=1)
+    parser.add_argument("--json", action="store_true", help="output results as JSON")
     args = parser.parse_args(argv)
 
     try:
         traceroute(args.host, args.mode, args.max_hops, args.probes,
-                   args.timeout, args.port, args.first_ttl)
+                   args.timeout, args.port, args.first_ttl, args.json)
     except socket.gaierror:
         print(f"Cannot resolve host: {args.host}", file=sys.stderr)
         return 1
